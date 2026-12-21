@@ -4,6 +4,13 @@ const configLoader = require('./configLoader');
 const logger = require('./logger');
 const webServiceAuth = require('./webServiceAuth');
 
+function declaredPeriod(period) {
+  const valid = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  if (!valid(period?.start) || !valid(period?.end) || period.start > period.end) return {};
+  return { requested_start_date: period.start, requested_end_date: period.end };
+}
+
 function parseJsonSafe(text) {
   try {
     return JSON.parse(text);
@@ -110,6 +117,8 @@ class WebServiceUploader {
         chunk_index: i + 1,
         chunk_total: chunks.length,
         row_count: rowsChunk.length,
+        batch_row_count: mappedData.length,
+        ...declaredPeriod(job.salesPeriod),
       };
 
       const result = await webServiceAuth.withAuthenticatedRequest(serverName, async (accessToken) => {
