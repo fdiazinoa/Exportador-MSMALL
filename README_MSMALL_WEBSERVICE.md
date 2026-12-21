@@ -77,3 +77,12 @@ Usar `destinationType = webservice` y `destination = <clave de webServices>`.
 ## Compatibilidad
 - No rompe destinos existentes `ftp`/`sftp`.
 - Jobs legacy sin `destinationType` siguen funcionando por inferencia (`ftp`, `webservice` o ruta local).
+
+### Período comercial en sync_rows
+
+Cada parte incluye `batch_row_count` con el total de filas del envío. En un trabajo
+con período fijo conocido se puede declarar `"salesPeriod": {"start":"2026-12-01","end":"2026-12-03"}`.
+El período es inclusivo y debe corresponder a la consulta. Actualízalo al cambiarla.
+Se transmite como `requested_start_date` y `requested_end_date`, incluso para cero filas.
+Omítelo en consultas dinámicas sin fechas explícitas. El exportador no deduce el
+período de los resultados ni modifica la consulta. Una declaración inválida se omite.
